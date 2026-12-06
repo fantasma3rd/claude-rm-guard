@@ -10,7 +10,7 @@ fi
 S='[[:space:]]'
 START="(^|[;&|(\`]|$S)"
 patterns=(
-  "(/usr/bin/|/bin/)(rm|unlink)($S|\$)"
+  "${START}(/usr/bin/|/bin/)(rm|unlink)($S|\$)"
   "${START}\\\\rm($S|\$)"
   "${START}command$S+(-p$S+)?rm($S|\$)"
   "${START}(unlink|shred)$S"
