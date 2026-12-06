@@ -1,0 +1,82 @@
+#!/bin/bash
+# rm-guard --- rmをtrashへリダイレクトする
+
+trash_bin="/usr/bin/trash"
+
+force=0  # -fオプション用フラグ
+recursive=0  # -rオプション用フラグ
+dironly=0  # -dオプション用フラグ
+
+OPTIND=1
+paths=()
+
+# オプション解析
+while getopts "fiIdPRrvx" opt; do
+  case "$opt" in
+    f)
+      force=1
+      ;;
+    r|R)
+      recursive=1
+      ;;
+    d)
+      dironly=1
+      ;;
+    i|I|P|v|x)
+      ;;
+    *)
+      exit 1
+      ;;
+  esac
+done
+shift $((OPTIND - 1))
+paths=("$@")
+
+# パスの存在確認
+if [ "${#paths[@]}" -eq 0 ]; then
+  if [ "$force" -eq 1 ]; then  # -fオプションの時は除外
+    exit 0
+  fi
+  echo "usage: rm [-f | -i] [-dRrvWx] file ..." >&2
+  exit 1
+fi
+
+status=0
+targets=()
+for path in "${paths[@]}"; do
+  # 削除対象の存在確認
+  if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+    if [ "$force" -eq 0 ]; then  # -fオプションの時は除外
+      echo "rm: $path: No such file or directory" >&2
+      status=1
+    fi
+    continue
+  fi
+
+  # ディレクトリ削除の確認
+  if [ -d "$path" ] && [ ! -L "$path" ] && [ "$recursive" -eq 0 ]; then
+    if [ "$dironly" -eq 1 ] && [ -z "$(ls -A "$path")" ]; then
+      :
+    else
+      echo "rm: $path: is a directory" >&2
+      status=1
+      continue
+    fi
+  fi
+  
+  # -から始まるパス名
+  case "$path" in
+    -*)
+      path="./$path"
+      ;;
+  esac
+  
+  targets+=("$path")
+done
+
+# 削除処理
+if [ "${#targets[@]}" -gt 0 ]; then
+  "$trash_bin" "${targets[@]}" || status=1
+fi
+
+exit $status
