@@ -43,35 +43,35 @@ fi
 
 status=0
 targets=()
-for path in "${paths[@]}"; do
+for pth in "${paths[@]}"; do
   # 削除対象の存在確認
-  if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+  if [ ! -e "$pth" ] && [ ! -L "$pth" ]; then
     if [ "$force" -eq 0 ]; then  # -fオプションの時は除外
-      echo "rm: $path: No such file or directory" >&2
+      echo "rm: $pth: No such file or directory" >&2
       status=1
     fi
     continue
   fi
 
   # ディレクトリ削除の確認
-  if [ -d "$path" ] && [ ! -L "$path" ] && [ "$recursive" -eq 0 ]; then
-    if [ "$dironly" -eq 1 ] && [ -z "$(ls -A "$path")" ]; then
+  if [ -d "$pth" ] && [ ! -L "$pth" ] && [ "$recursive" -eq 0 ]; then
+    if [ "$dironly" -eq 1 ] && [ -z "$(ls -A "$pth")" ]; then
       :
     else
-      echo "rm: $path: is a directory" >&2
+      echo "rm: $pth: is a directory" >&2
       status=1
       continue
     fi
   fi
   
   # -から始まるパス名
-  case "$path" in
+  case "$pth" in
     -*)
-      path="./$path"
+      pth="./$pth"
       ;;
   esac
   
-  targets+=("$path")
+  targets+=("$pth")
 done
 
 # 削除処理
